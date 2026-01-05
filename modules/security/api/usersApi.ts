@@ -1,4 +1,4 @@
-﻿import { http } from "../http";
+﻿import { http } from "../../../api/http";
 import type {
   PagedResult,
   UserDto,
@@ -6,7 +6,7 @@ import type {
   CreateUserRequest,
   UpdateUserRequest,
   ResetPasswordRequest,
-} from "./identityTypes";
+} from "../../../api/identity/identityTypes";
 
 /**
  * Backend routes (exactly as Swagger)

@@ -1,6 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import type { AssignRoleRequest, PermissionDto, RoleUserDto } from "../api/identity/identityTypes";
-import { assignRole, getPermissions, getRoleUsers } from "../api/identity/rolesApi";
+import { assignRole, getPermissions, getRoleUsers } from "../modules/security/api/rolesApi";
 
 
 type LoadState =

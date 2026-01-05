@@ -1,5 +1,5 @@
-﻿import { http } from "../http";
-import type { PermissionDto, RoleUserDto, AssignRoleRequest } from "./identityTypes";
+﻿import { http } from "../../../api/http";
+import type { PermissionDto, RoleUserDto, AssignRoleRequest } from "../../../api/identity/identityTypes";
 
 // Endpoints (as provided)
 export async function getPermissions(): Promise<PermissionDto[]> {

@@ -14,12 +14,12 @@ import type {LocationLite,MenuItemLite,ApplyRecipeRequest,
 
 async function fetchLocations(companyId: string): Promise<LocationLite[]> {
   if (!companyId) return [];
-  return http.get<LocationLite[]>(`/api/companies/${companyId}/locations`).then((r) => r.data);
+  return http.get<LocationLite[]>(`/companies/${companyId}/locations`).then((r) => r.data);
 }
 
 async function fetchMenuItems(companyId: string): Promise<MenuItemLite[]> {
   if (!companyId) return [];
-  return http.get<MenuItemLite[]>(`/api/companies/${companyId}/menu/items`).then((r) => r.data);
+  return http.get<MenuItemLite[]>(`/companies/${companyId}/menu/items`).then((r) => r.data);
 }
 
 function fmtDate(s?: string | null) {

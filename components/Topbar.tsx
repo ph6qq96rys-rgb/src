@@ -1,4 +1,4 @@
-import { useAuth } from "../auth/useAuth";
+import { useAuth } from "../auth/AuthProvider";
 
 type Props = {
   onOpenSidebar: () => void;

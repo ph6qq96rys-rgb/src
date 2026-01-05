@@ -5,12 +5,12 @@ import RegisterPage from "../pages/RegisterPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
 
-import { RequireAuth } from "../auth/RequireAuth";
+import RequireAuth  from "../auth/RequireAuth";
 import AppShell from "../layouts/AppShell";
 
 import { appRoutes } from "./routeConfig";
-import { companyRoutes } from "./companyRoutes";
-
+import { companyRoutes,BranchRoutes } from "./companyRoutes";
+import RequireCompany from "../auth/RequireCompany"
 
 export default function AppRoutes() {
   return (
@@ -24,9 +24,11 @@ export default function AppRoutes() {
       {/* ================= PROTECTED ================= */}
       <Route
         element={
-          <RequireAuth>
-            <AppShell />
-          </RequireAuth>
+          <RequireAuth> 
+      <RequireCompany>
+        <AppShell />
+      </RequireCompany>
+    </RequireAuth>
         }
       >
         {/* 🔑 AUTO-REGISTER ALL APP ROUTES */}
@@ -40,6 +42,13 @@ export default function AppRoutes() {
 
         {/* 🏢 COMPANY-SCOPED ROUTES */}
         {companyRoutes.map((r) => (
+          <Route
+            key={r.path}
+            path={stripLeadingSlash(r.path)}
+            element={r.element}
+          />
+        ))}
+         {BranchRoutes.map((r) => (
           <Route
             key={r.path}
             path={stripLeadingSlash(r.path)}

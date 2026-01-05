@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../auth/useAuth";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
+import { safeReturnUrl } from "../auth/returnUrl";
 
 export default function LoginPage() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, isReady } = useAuth();
   const nav = useNavigate();
   const location = useLocation();
 
@@ -12,31 +13,51 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const redirectTo = useMemo(
-    () => (location.state as any)?.from?.pathname || "/dashboard",
-    [location.state]
-  );
+  const redirectTo = useMemo(() => {
+    const sp = new URLSearchParams(location.search);
+    const raw = sp.get("returnUrl");
 
-  // ✅ Navigate only after auth flips to true
+    const state = location.state as any;
+    const from = state?.from;
+    const fromPath = typeof from === "string" ? from : from?.pathname;
+
+    return safeReturnUrl(raw ?? fromPath, "/dashboard");
+  }, [location.search, location.state]);
+
+  const redirected = useRef(false);
+
   useEffect(() => {
-    console.log("LoginPage useEffect fired: isAuthenticated =", isAuthenticated, "redirectTo =", redirectTo);
-    if (isAuthenticated) {
+    if (!isReady) return;
+
+    if (isAuthenticated && !redirected.current) {
+      redirected.current = true;
       nav(redirectTo, { replace: true });
     }
-  }, [isAuthenticated, nav, redirectTo]);
+  }, [isReady, isAuthenticated, nav, redirectTo]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+
     setBusy(true);
     setError(null);
 
     try {
       await login({ email, password });
+      // redirect happens in effect once isAuthenticated flips true
     } catch (err: any) {
       setError(err?.response?.data?.message ?? err?.message ?? "Login failed");
-    } finally {
-      setBusy(false);
+      setBusy(false); // keep here so user can retry immediately on error
+      return;
     }
+
+    setBusy(false);
+  }
+
+  if (!isReady) return null;
+
+  if (isAuthenticated) {
+    return <div style={{ padding: 24, opacity: 0.8 }}>Redirecting…</div>;
   }
 
   return (
@@ -50,6 +71,7 @@ export default function LoginPage() {
           placeholder="Email"
           type="email"
           required
+          autoComplete="email"
         />
         <input
           value={password}
@@ -57,6 +79,7 @@ export default function LoginPage() {
           placeholder="Password"
           type="password"
           required
+          autoComplete="current-password"
         />
 
         {error && <div style={{ color: "crimson" }}>{error}</div>}
@@ -65,6 +88,7 @@ export default function LoginPage() {
       </form>
 
       <div style={{ marginTop: 12 }}>
+        {/* Important: don’t pass current /login?returnUrl=... into /register */}
         <Link to="/register">Create account</Link>
       </div>
     </div>

@@ -1,10 +1,10 @@
-﻿import { useMemo } from "react";
+﻿/*import { useMemo } from "react";
 import { useAuth } from "./useAuth";
 
 /**
  * Returns all permissions for the current user
  */
-export function usePermissions(): string[] {
+/*export function usePermissions(): string[] {
   const { permissions } = useAuth();
   return useMemo(() => permissions ?? [], [permissions]);
 }
@@ -12,7 +12,7 @@ export function usePermissions(): string[] {
 /**
  * Checks if the user has a specific permission
  */
-export function useHasPermission(permission: string): boolean {
+/*export function useHasPermission(permission: string): boolean {
   const { permissions } = useAuth();
 
   return useMemo(
@@ -35,3 +35,4 @@ export function useHasAllPermissions(perms: string[]): boolean {
     [perms, permissions]
   );
 }
+*/

@@ -87,3 +87,37 @@ export type CreateCompanyAdminUserDto = {
   branchId?: string;
   storeId?: string;
 };
+export type OnboardingStatus = {
+  companyId: string;
+  branchId: string;
+
+  hasStockLocations: boolean;
+  hasDefaultReceivingLocation: boolean;
+  hasDefaultIssueLocation: boolean;
+
+  hasStores: boolean;
+  hasStoreMappedToIssueLocation: boolean;
+
+  canUseInventory: boolean;
+  canUseProduction: boolean;
+  canUseSales: boolean;
+
+  blockingReasons: string[];
+};
+
+export type StockLocation = {
+  id: string;
+  name: string;
+  type: string;
+  isDefaultReceiving: boolean;
+  isDefaultIssue: boolean;
+  isActive: boolean;
+};
+
+export type Store = {
+  id: string;
+  name: string;
+  storeType: string;
+  defaultIssueStockLocationId?: string | null;
+  isActive: boolean;
+};

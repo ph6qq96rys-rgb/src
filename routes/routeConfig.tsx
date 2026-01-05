@@ -34,6 +34,7 @@ import MenuItemCreatePage from "../features/production/pages/MenuItemCreatePage"
 import MenuItemDetailPage from "../features/production/pages/MenuItemDetailPage";
 
 import RolesPermissionsPage from "../pages/RolesPermissionsPage";
+import BranchSetupWizardPage from "../features/company/pages/BranchSetupWizardPage";
 /*import RegisterPage from "../pages/RegisterPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";*/
@@ -78,7 +79,14 @@ export const appRoutes: AppRoute[] = [
     section: "Company",
     //permissions: ["companies.view"], // (DEV mode: you can ignore permissions in sidebar filter)
   },
-
+  {
+    path:"/companies/branches/setup",
+    label:"Setup Branch",
+    element:<BranchSetupWizardPage/>,
+    icon:<LayoutDashboard size={18}/>,
+    nav:true,
+    section:"Company"
+  },
   {
     path: "/users",
     label: "Users",

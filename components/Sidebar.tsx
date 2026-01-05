@@ -3,7 +3,8 @@ import { NavLink } from "react-router-dom";
 import type { ReactNode } from "react";
 import { appRoutes } from "../routes/routeConfig";
 import type { AppRoute } from "../routes/routeConfig";
-import { usePermissions } from "../auth/useHasPermission";
+import { useAuth } from "../auth/AuthProvider";
+import { useAppScope } from "../app/useAppScope";
 
 type SidebarProps = {
   open: boolean;
@@ -23,33 +24,47 @@ function normalizePath(path: string) {
   return path.startsWith("/") ? path : `/${path}`;
 }
 
-function canSee(userPerms: string[], required?: string[]) {
+/**
+ * Route visibility rule:
+ * - if route.permissions is empty => visible
+ * - else visible if user has ANY required permission in current scope
+ */
+function canSee(
+  required: string[] | undefined,
+  hasPermission: (p: string, companyId?: string | null, branchId?: string | null) => boolean,
+  companyId?: string | null,
+  branchId?: string | null
+) {
   if (!required || required.length === 0) return true;
-  return required.some((p) => userPerms.includes(p));
+  return required.some((p) => hasPermission(p, companyId, branchId));
 }
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
-  const perms = usePermissions();
+  const { hasPermission, isAuthenticated } = useAuth();
+  const { companyId, branchId } = useAppScope();
 
   const groups = useMemo(() => {
+    // If not logged in, show nothing (or show public routes if you want)
+    if (!isAuthenticated) return [];
+
     // 1️⃣ Build sidebar rows ONLY from appRoutes.nav === true
     const rows: NavRow[] = appRoutes
       .filter((r) => r.nav === true)
-      .filter((r) => canSee(perms, r.permissions))
+      .filter((r) => canSee(r.permissions, hasPermission, companyId, branchId))
       .map((r: AppRoute) => {
         const section = r.section ?? "General";
         const path = normalizePath(r.path);
 
         return {
-          id: `${section}::${path}`, // ✅ stable, unique key
+          id: `${section}::${path}`,
           section,
           path,
           label: r.label,
-          icon: r.icon,
+          icon: r.icon
         };
       });
 
-    // 2️⃣ De-duplicate by path (extra safety)
+    // 2️⃣ De-duplicate by path
     const seen = new Set<string>();
     const deduped = rows.filter((r) => {
       if (seen.has(r.path)) return false;
@@ -66,9 +81,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
     return Array.from(map.entries()).map(([section, items]) => ({
       section,
-      items,
+      items
     }));
-  }, [perms]);
+  }, [isAuthenticated, hasPermission, companyId, branchId]);
 
   return (
     <>
@@ -97,7 +112,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
               {group.items.map((item) => (
                 <NavLink
-                  key={item.id}              // ✅ no duplicate keys ever
+                  key={item.id}
                   to={item.path}
                   onClick={onClose}
                   className={({ isActive }) =>
@@ -105,9 +120,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                   }
                   end={item.path === "/" || item.path === "/dashboard"}
                 >
-                  {item.icon && (
-                    <span className="hna-nav-icon">{item.icon}</span>
-                  )}
+                  {item.icon && <span className="hna-nav-icon">{item.icon}</span>}
                   <span className="hna-nav-label">{item.label}</span>
                 </NavLink>
               ))}

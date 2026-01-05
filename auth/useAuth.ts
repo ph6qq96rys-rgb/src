@@ -1,4 +1,4 @@
-import { useContext } from "react";
+/*import { useContext } from "react";
 import { AuthContext } from "./AuthProvider";
 
 export function useAuth() {
@@ -7,3 +7,12 @@ export function useAuth() {
   return ctx;
 }
 
+type UseAuth = {
+  isAuthenticated: boolean;
+  hasPermission: (
+    permission: string,
+    companyId?: string,
+    branchId?: string | null
+  ) => boolean;
+};
+*/

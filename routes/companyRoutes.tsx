@@ -3,6 +3,7 @@ import CompanyDetailPage from "../features/company/pages/CompanyDetailPage";
 import CompanyOnboardingWizardPage from "../features/company/pages/CompanyOnboardingWizardPage";
 import OrgLocationsPage from "../features/org/pages/OrgLocationsPage";
 import RequirePermission from "../auth/RequirePermission";
+import BranchSetupWizardPage from "../features/company/pages/BranchSetupWizardPage"
 
 export const companyRoutes = [
   {
@@ -29,6 +30,8 @@ export const companyRoutes = [
       </RequirePermission>
     ),
   },
+ 
+ 
   {
     path: "organizations",
     element: (
@@ -39,4 +42,10 @@ export const companyRoutes = [
   },
 ];
 
+export const BranchRoutes = [
 
+ {
+        path:"/companies/:companyId/branches/:branchId/setup",
+        element:<BranchSetupWizardPage />
+  },
+]
